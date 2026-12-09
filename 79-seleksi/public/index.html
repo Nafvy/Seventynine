@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seleksi Member 79</title>
+<meta name="description" content="Kirim hasil editan dan foto timeline kamu untuk seleksi member komunitas 79 (seventynine).">
+<link rel="icon" href="https://files.catbox.moe/2lvmkn.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#7c3aed;--pd:#6d28d9;--pl:#f3edff;--pm:#e4d8fb;--tx:#3d3857;--mu:#766f93;--err:#b4476b;--r:20px;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 Onest,system-ui,sans-serif;color:var(--tx);background:#fff;min-height:100dvh;overflow-x:hidden}
+.shape{position:fixed;z-index:-1;background:var(--pl);animation:float 16s ease-in-out infinite alternate}
+.s1{width:380px;height:380px;border-radius:50%;top:-140px;right:-120px}
+.s2{width:260px;height:260px;border-radius:64px;bottom:-90px;left:-80px;background:var(--pm);opacity:.55;animation-duration:21s}
+@keyframes float{to{transform:translate(-24px,30px) rotate(8deg)}}
+main,#sk{width:min(100% - 32px,520px);margin:0 auto;padding:48px 0 64px}
+header{text-align:center;margin-bottom:28px}
+.logo{width:88px;height:88px;border-radius:28px;object-fit:cover;box-shadow:0 10px 30px #7c3aed33}
+h1{font-size:clamp(1.7rem,6vw,2.2rem);line-height:1.15;margin:18px 0 8px;letter-spacing:-.02em}
+header p{color:var(--mu);max-width:36ch;margin:0 auto}
+.rv{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i)*90ms)}
+.on .rv{opacity:1;transform:none}
+.card{background:#fff;border:1px solid var(--pm);border-radius:var(--r);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.hov:hover{transform:translateY(-4px);box-shadow:0 14px 34px #7c3aed1f;border-color:#cdb6f7}
+.box{padding:24px}
+form,#busy,#done{display:grid;gap:16px;animation:pop .55s var(--ease)}
+form[hidden],#busy[hidden],#done[hidden]{display:none}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(8px)}}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.zone{position:relative;display:grid;gap:6px;align-content:start;padding:16px;cursor:pointer;overflow:hidden;min-height:150px}
+.zone svg{width:34px;height:34px;padding:7px;border-radius:12px;background:var(--pl);stroke:var(--p);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:background .3s,stroke .3s}
+.zone b{font-weight:600}
+.zone small{color:var(--mu);font-size:.82rem;line-height:1.35;word-break:break-word}
+.zone img{display:none;width:100%;height:56px;object-fit:cover;border-radius:10px}
+.zone.ok{border-color:var(--p)}
+.zone.ok svg{background:var(--p);stroke:#fff}
+.zone.ok img[src]{display:block}
+.vh{position:absolute;opacity:0;width:1px;height:1px}
+.zone:focus-within,.in:focus-within{outline:2px solid var(--p);outline-offset:2px}
+.f{display:grid;gap:6px;font-weight:500;font-size:.95rem}
+.in{display:flex;align-items:center;border:1px solid var(--pm);border-radius:14px;background:#fff;transition:border-color .3s,box-shadow .3s}
+.in:hover{border-color:#cdb6f7}
+.in:focus-within{border-color:var(--p);box-shadow:0 0 0 4px #7c3aed1a}
+.in i{font-style:normal;color:var(--mu);padding-left:14px}
+.in input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;color:inherit;padding:13px 14px}
+.in i+input{padding-left:4px}
+.in input::placeholder{color:#b3aec6}
+.btn{position:relative;overflow:hidden;border:0;border-radius:14px;padding:14px 20px;background:var(--p);color:#fff;font:600 1rem Onest,system-ui,sans-serif;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease),background .3s}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn:hover{background:var(--pd);transform:translateY(-2px);box-shadow:0 10px 24px #7c3aed44}
+.btn:hover::after{transform:translateX(120%)}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn:focus-visible{outline:2px solid var(--pd);outline-offset:3px}
+#err{color:var(--err);font-size:.9rem;min-height:1.4em}
+.hint{color:var(--mu);font-size:.85rem;text-align:center}
+.sk{border-radius:12px;background:linear-gradient(90deg,#f1ecfb 25%,#f9f6ff 50%,#f1ecfb 75%);background-size:200% 100%;animation:shim 1.3s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+#sk{display:grid;gap:16px;justify-items:center}
+#sk .sk{width:100%}
+#busy p{text-align:center;color:var(--mu);font-size:.9rem}
+#done{text-align:center;justify-items:center;padding:12px 0}
+#done svg{width:64px;height:64px;stroke:var(--p);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#done circle{fill:var(--pl);stroke:none}
+#done path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .7s .25s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#done h2{font-size:1.35rem}
+#done p{color:var(--mu);max-width:34ch}
+@media(max-width:420px){.zones{grid-template-columns:1fr}.zone{min-height:0}}
+@media(prefers-reduced-motion:reduce){*,::after{animation:none!important;transition:none!important}#done path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="shape s1"></div><div class="shape s2"></div>
+<div id="sk" aria-hidden="true">
+  <div class="sk" style="width:88px;height:88px;border-radius:28px"></div>
+  <div class="sk" style="width:60%;height:34px"></div>
+  <div class="sk" style="width:80%;height:18px"></div>
+  <div class="sk" style="height:300px;border-radius:20px;margin-top:12px"></div>
+</div>
+<main hidden>
+  <header>
+    <img class="logo rv" style="--i:0" src="https://files.catbox.moe/2lvmkn.jpg" alt="Logo komunitas 79">
+    <h1 class="rv" style="--i:1">Seleksi member 79</h1>
+    <p class="rv" style="--i:2">Kirim hasil editan dan foto timeline kamu. Hasilnya kami kabari lewat WhatsApp.</p>
+  </header>
+  <section class="card box rv" style="--i:3">
+    <form id="f">
+      <div class="zones">
+        <label class="card hov zone">
+          <input class="vh" type="file" name="video" accept="video/*" required>
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10 5-3v10l-5-3"/></svg>
+          <b>Video editan</b><small>Pilih video, maks 50 MB</small>
+        </label>
+        <label class="card hov zone">
+          <input class="vh" type="file" name="timeline" accept="image/*" required>
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>
+          <b>Foto timeline</b><small>Pilih gambar, maks 10 MB</small>
+          <img alt="Pratinjau timeline">
+        </label>
+      </div>
+      <label class="f">Username TikTok
+        <span class="in"><i>@</i><input name="tiktok" placeholder="username" autocomplete="off" autocapitalize="none" maxlength="25" pattern="@?[A-Za-z0-9_.]{2,24}" required></span>
+      </label>
+      <label class="f">Nomor WhatsApp
+        <span class="in"><input name="whatsapp" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" pattern="[0-9+ \-]{9,16}" required></span>
+      </label>
+      <p id="err" role="alert"></p>
+      <button class="btn" type="submit">Kirim seleksi</button>
+      <p class="hint">Link grup dikirim ke nomor ini jika kamu diterima.</p>
+    </form>
+    <div id="busy" hidden>
+      <div class="sk" style="height:96px"></div>
+      <div class="sk" style="height:48px"></div>
+      <div class="sk" style="height:48px"></div>
+      <p>Mengirim, jangan tutup halaman ini.</p>
+    </div>
+    <div id="done" hidden>
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32"/><path d="m20 33 8 8 16-17"/></svg>
+      <h2>Seleksi terkirim</h2>
+      <p>Hasilnya kami kabari ke WhatsApp <b id="num"></b>.</p>
+    </div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s), MB = 1048576, lim = { video: 50 * MB, timeline: 10 * MB };
+const f = $('#f'), err = $('#err'), busy = $('#busy'), done = $('#done'), logo = $('.logo');
+Promise.all([
+  new Promise(r => logo.complete ? r() : (logo.onload = logo.onerror = r)),
+  new Promise(r => setTimeout(r, 700))
+]).then(() => {
+  $('#sk').remove(); $('main').hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('on')));
+});
+f.addEventListener('change', e => {
+  const i = e.target, file = i.files && i.files[0], z = i.closest('.zone');
+  if (!z || !file) return;
+  const s = z.querySelector('small');
+  if (file.size > lim[i.name]) { i.value = ''; z.classList.remove('ok'); s.textContent = 'Terlalu besar, maks ' + lim[i.name] / MB + ' MB'; return; }
+  z.classList.add('ok'); s.textContent = file.name + ' (' + (file.size / MB).toFixed(1) + ' MB)';
+  const im = z.querySelector('img'); if (im) im.src = URL.createObjectURL(file);
+});
+f.addEventListener('submit', async e => {
+  e.preventDefault(); err.textContent = '';
+  const fd = new FormData(f); fd.set('tiktok', fd.get('tiktok').replace(/^@/, '').trim());
+  f.hidden = true; busy.hidden = false;
+  try {
+    const r = await fetch('/api/apply', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Gagal mengirim, coba lagi');
+    $('#num').textContent = fd.get('whatsapp'); busy.hidden = true; done.hidden = false;
+  } catch (x) { busy.hidden = true; f.hidden = false; err.textContent = x.message; }
+});
+</script>
+</body>
+</html>
