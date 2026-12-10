@@ -1,0 +1,5 @@
+.env
+auth/
+pending.json
+tmp/
+node_modules/
