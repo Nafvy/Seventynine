@@ -65,7 +65,9 @@ app.post('/api/apply', upload.fields([{ name: 'video', maxCount: 1 }, { name: 't
   try {
     if (!v?.mimetype.startsWith('video/') || !t?.mimetype.startsWith('image/') || !/^[\w.]{2,30}$/.test(tiktok) || !/^(62|0)8\d{7,12}$/.test(wa))
       return res.status(400).json({ error: 'Data belum lengkap atau formatnya salah.' });
-    const id = crypto.randomBytes(3).toString('hex'), admin = jid(ADMIN_NUMBER);
+    const id = crypto.randomBytes(3).toString('hex'), [r] = await sock.onWhatsApp(jid(ADMIN_NUMBER));
+    if (!r?.exists) { console.error('ADMIN_NUMBER tidak terdaftar di WhatsApp:', ADMIN_NUMBER); return res.status(500).json({ error: 'Nomor admin tidak terdaftar di WhatsApp.' }); }
+    const admin = r.jid;
     await sock.sendMessage(admin, { video: fs.readFileSync(v.path), caption: `📥 Pendaftar baru\nID: ${id}\nTikTok: @${tiktok}\nWA: ${wa}\n\nBalas:\nACC ${id}\nREAP ${id}\nDEC ${id}` });
     await sock.sendMessage(admin, { image: fs.readFileSync(t.path), caption: `Timeline @${tiktok} (ID ${id})` });
     pending[id] = { wa, tiktok }; save();
