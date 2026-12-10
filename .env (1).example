@@ -1,0 +1,7 @@
+# Nomor admin (format 62xxx, tanpa +)
+ADMIN_NUMBER=628xxxxxxxxxx
+# Link grup WhatsApp 79
+GROUP_LINK=https://chat.whatsapp.com/xxxxxxxx
+# Kunci rahasia untuk endpoint /pairing
+PAIRING_KEY=ganti-dengan-kunci-rahasia
+PORT=3000
