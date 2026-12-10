@@ -1,15 +1,24 @@
-// Jalankan: cp .env.example .env, isi, lalu: node --env-file=.env server.js (Node 20+)
-const express = require('express'), multer = require('multer'), fs = require('fs'), crypto = require('crypto');
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } = require('@whiskeysockets/baileys');
-const pino = require('pino');
-const { ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY, PORT = 3000 } = process.env;
-if (!ADMIN_NUMBER || !GROUP_LINK || !PAIRING_KEY) throw new Error('Isi ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY di .env');
+// Lokal: node --env-file=.env server.js (Node 20+). Di Railway cukup isi Variables.
+import express from 'express';
+import multer from 'multer';
+import fs from 'fs';
+import crypto from 'crypto';
+import pino from 'pino';
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
+
+const { ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY, PORT = 3000, RESET_AUTH } = process.env;
+if (!ADMIN_NUMBER || !GROUP_LINK || !PAIRING_KEY) throw new Error('Isi ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY di Variables/.env');
+
+const num = n => n.replace(/\D/g, '').replace(/^0/, '62');
+const jid = n => num(n) + '@s.whatsapp.net';
+const ADMIN = num(ADMIN_NUMBER);
+const withTimeout = (p, ms = 120000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout kirim ke WhatsApp')), ms))]);
 
 const DATA = process.env.DATA_DIR || '.';
+if (RESET_AUTH === 'true') fs.rmSync(DATA + '/auth', { recursive: true, force: true }); // hapus variabel ini setelah sekali jalan
 const DB = DATA + '/pending.json'; // shortcut: file JSON, ganti database kalau pendaftar sudah ribuan
 const pending = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB)) : {};
 const save = () => fs.writeFileSync(DB, JSON.stringify(pending));
-const jid = n => n.replace(/\D/g, '').replace(/^0/, '62') + '@s.whatsapp.net';
 
 let sock;
 async function start() {
@@ -19,14 +28,21 @@ async function start() {
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', ({ connection, lastDisconnect }) => {
     if (connection === 'open') console.log('Bot WhatsApp siap');
-    if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) start();
+    if (connection === 'close') {
+      const code = lastDisconnect?.error?.output?.statusCode;
+      console.log('Koneksi WA putus, kode:', code);
+      if (code !== DisconnectReason.loggedOut) start();
+    }
   });
-  sock.ev.on('messages.upsert', async ({ messages }) => {
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return;
     for (const m of messages) {
-      const from = (m.key.participant || m.key.remoteJid || '').replace(/\D.*/, '');
+      // WA versi baru bisa memakai @lid; nomor asli ada di field *Alt
+      const ids = [m.key.remoteJid, m.key.remoteJidAlt, m.key.participant, m.key.participantAlt];
+      if (!ids.some(j => j && j.split(/[:@]/)[0] === ADMIN)) continue;
       const text = m.message?.conversation || m.message?.extendedTextMessage?.text || '';
       const cmd = text.trim().match(/^(acc|reap|dec)\s+(\w+)/i);
-      if (!cmd || !(from.startsWith(ADMIN_NUMBER) || m.key.fromMe && m.key.remoteJid.startsWith(ADMIN_NUMBER))) continue;
+      if (!cmd) continue;
       const [, action, id] = cmd, p = pending[id];
       const reply = t => sock.sendMessage(m.key.remoteJid, { text: t });
       if (!p) { await reply(`ID ${id} tidak ditemukan / sudah diproses.`); continue; }
@@ -37,10 +53,10 @@ async function start() {
         dec: 'Halo, terima kasih sudah mendaftar di 79 (seventynine). Sayangnya kamu belum lolos seleksi kali ini.'
       }[a];
       try {
-        await sock.sendMessage(jid(p.wa), { text: msg });
+        await withTimeout(sock.sendMessage(jid(p.wa), { text: msg }));
         delete pending[id]; save();
         await reply(`✅ ${a.toUpperCase()} terkirim ke @${p.tiktok} (${p.wa})`);
-      } catch (e) { await reply(`❌ Gagal kirim ke ${p.wa}: ${e.message}`); }
+      } catch (e) { console.error('Gagal kirim ke pendaftar:', e); await reply(`❌ Gagal kirim ke ${p.wa}: ${e.message}`); }
     }
   });
 }
@@ -49,7 +65,7 @@ const upload = multer({ dest: 'tmp/', limits: { fileSize: 50 * 1024 * 1024 } });
 const app = express();
 app.use(express.static('public'));
 
-// Pairing code: buka seventynine.my.id/pairing?phone=628xxx&key=PAIRING_KEY (tidak ada di frontend)
+// Pairing code: buka /pairing?phone=628xxx&key=PAIRING_KEY (tidak ada di frontend)
 app.get('/pairing', async (req, res) => {
   if (req.query.key !== PAIRING_KEY) return res.sendStatus(404);
   if (sock.authState.creds.registered) return res.send('Bot sudah terhubung.');
@@ -65,14 +81,19 @@ app.post('/api/apply', upload.fields([{ name: 'video', maxCount: 1 }, { name: 't
   try {
     if (!v?.mimetype.startsWith('video/') || !t?.mimetype.startsWith('image/') || !/^[\w.]{2,30}$/.test(tiktok) || !/^(62|0)8\d{7,12}$/.test(wa))
       return res.status(400).json({ error: 'Data belum lengkap atau formatnya salah.' });
-    const id = crypto.randomBytes(3).toString('hex'), [r] = await sock.onWhatsApp(jid(ADMIN_NUMBER));
+    if (!sock?.user) return res.status(503).json({ error: 'Bot WhatsApp belum tersambung, coba lagi sebentar.' });
+    const id = crypto.randomBytes(3).toString('hex');
+    console.log(`[${id}] form masuk, video ${Math.round(v.size / 1024)} KB`);
+    const [r] = await withTimeout(sock.onWhatsApp(jid(ADMIN_NUMBER)), 30000);
     if (!r?.exists) { console.error('ADMIN_NUMBER tidak terdaftar di WhatsApp:', ADMIN_NUMBER); return res.status(500).json({ error: 'Nomor admin tidak terdaftar di WhatsApp.' }); }
-    const admin = r.jid;
-    await sock.sendMessage(admin, { video: fs.readFileSync(v.path), caption: `📥 Pendaftar baru\nID: ${id}\nTikTok: @${tiktok}\nWA: ${wa}\n\nBalas:\nACC ${id}\nREAP ${id}\nDEC ${id}` });
-    await sock.sendMessage(admin, { image: fs.readFileSync(t.path), caption: `Timeline @${tiktok} (ID ${id})` });
+    console.log(`[${id}] kirim video ke admin`);
+    await withTimeout(sock.sendMessage(r.jid, { video: fs.readFileSync(v.path), caption: `📥 Pendaftar baru\nID: ${id}\nTikTok: @${tiktok}\nWA: ${wa}\n\nBalas:\nACC ${id}\nREAP ${id}\nDEC ${id}` }));
+    console.log(`[${id}] kirim timeline ke admin`);
+    await withTimeout(sock.sendMessage(r.jid, { image: fs.readFileSync(t.path), caption: `Timeline @${tiktok} (ID ${id})` }));
     pending[id] = { wa, tiktok }; save();
+    console.log(`[${id}] selesai`);
     res.json({ ok: true });
-  } catch (e) { console.error(e); res.status(500).json({ error: 'Gagal mengirim, coba lagi sebentar.' }); }
+  } catch (e) { console.error('Gagal apply:', e); res.status(500).json({ error: 'Gagal mengirim, coba lagi sebentar.' }); }
   finally { clean(); }
 });
 
