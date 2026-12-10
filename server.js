@@ -5,14 +5,15 @@ const pino = require('pino');
 const { ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY, PORT = 3000 } = process.env;
 if (!ADMIN_NUMBER || !GROUP_LINK || !PAIRING_KEY) throw new Error('Isi ADMIN_NUMBER, GROUP_LINK, PAIRING_KEY di .env');
 
-const DB = 'pending.json'; // shortcut: file JSON, ganti database kalau pendaftar sudah ribuan
+const DATA = process.env.DATA_DIR || '.';
+const DB = DATA + '/pending.json'; // shortcut: file JSON, ganti database kalau pendaftar sudah ribuan
 const pending = fs.existsSync(DB) ? JSON.parse(fs.readFileSync(DB)) : {};
 const save = () => fs.writeFileSync(DB, JSON.stringify(pending));
 const jid = n => n.replace(/\D/g, '').replace(/^0/, '62') + '@s.whatsapp.net';
 
 let sock;
 async function start() {
-  const { state, saveCreds } = await useMultiFileAuthState('auth');
+  const { state, saveCreds } = await useMultiFileAuthState(DATA + '/auth');
   const { version } = await fetchLatestBaileysVersion();
   sock = makeWASocket({ version, auth: state, logger: pino({ level: 'silent' }) });
   sock.ev.on('creds.update', saveCreds);
