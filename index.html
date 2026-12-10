@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>79 — Seleksi Member</title>
+<link rel="icon" href="https://files.catbox.moe/2lvmkn.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--purple:#7c3aed;--purple-soft:#f3edff;--purple-line:#e4d9fb;--head:#3b3358;--text:#6b6585;--ease:cubic-bezier(.22,.8,.3,1)}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:32px 16px;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;background:var(--purple);opacity:.09;z-index:-1;animation:float 14s ease-in-out infinite}
+.b1{width:420px;height:420px;top:-140px;right:-120px}
+.b2{width:300px;height:300px;bottom:-110px;left:-90px;animation-delay:-6s}
+@keyframes float{50%{transform:translate(-24px,28px) scale(1.06)}}
+main{width:100%;max-width:460px}
+.sk{position:relative;overflow:hidden;background:#efeaf9;border-radius:12px}
+.sk::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shimmer 1.3s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+#skeleton{transition:opacity .4s var(--ease)}
+#skeleton .sk{margin:0 auto 14px}
+#app{display:none}
+body.ready #skeleton{display:none}
+body.ready #app{display:block}
+.rise{opacity:0;transform:translateY(16px);animation:rise .7s var(--ease) forwards;animation-delay:calc(var(--i,0)*90ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+header{text-align:center;margin-bottom:28px}
+header img{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 8px 24px rgba(124,58,237,.25);transition:transform .5s var(--ease)}
+header img:hover{transform:rotate(-6deg) scale(1.06)}
+h1{color:var(--head);font-size:26px;font-weight:800;margin:16px 0 6px}
+header p{font-size:14px;line-height:1.6}
+.card{background:#fff;border:1px solid var(--purple-line);border-radius:20px;padding:20px;margin-bottom:14px;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(124,58,237,.13);border-color:var(--purple)}
+label.l{display:block;font-size:13px;font-weight:700;color:var(--head);margin-bottom:10px}
+.drop{display:flex;align-items:center;gap:12px;padding:16px;border:1.5px dashed var(--purple-line);border-radius:14px;background:var(--purple-soft);cursor:pointer;font-size:13px;transition:all .3s var(--ease)}
+.drop:hover{border-color:var(--purple);transform:scale(1.01)}
+.drop .ic{width:38px;height:38px;border-radius:10px;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:18px;flex:none}
+.drop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drop.has{border-style:solid;border-color:var(--purple)}
+input[type=file]{display:none}
+input[type=text],input[type=tel]{width:100%;padding:13px 14px;border:1.5px solid var(--purple-line);border-radius:12px;font:inherit;color:var(--head);outline:none;transition:border-color .25s,box-shadow .25s}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(124,58,237,.12)}
+input+label.l{margin-top:16px}
+button{position:relative;width:100%;padding:15px;border:0;border-radius:14px;background:var(--purple);color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer;overflow:hidden;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+button:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(124,58,237,.35)}
+button:active{transform:scale(.97)}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.3),transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+button:hover::after{transform:translateX(120%)}
+button.busy{pointer-events:none;opacity:.85}
+button.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#msg{text-align:center;font-size:13px;margin-top:14px;min-height:18px;color:#b4375a;transition:opacity .3s}
+#done{display:none;text-align:center;padding:36px 20px}
+#done .ok{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:var(--purple);color:#fff;font-size:30px;display:grid;place-items:center;animation:pop .6s var(--ease)}
+@keyframes pop{from{transform:scale(0)}}
+#done h2{color:var(--head);margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<main>
+  <div id="skeleton">
+    <div class="sk" style="width:76px;height:76px;border-radius:50%"></div>
+    <div class="sk" style="width:60%;height:28px"></div>
+    <div class="sk" style="height:14px;width:85%"></div>
+    <div class="sk" style="height:96px;margin-top:28px"></div>
+    <div class="sk" style="height:96px"></div>
+    <div class="sk" style="height:150px"></div>
+    <div class="sk" style="height:50px"></div>
+  </div>
+
+  <div id="app">
+    <header class="rise">
+      <img src="https://files.catbox.moe/2lvmkn.jpg" alt="Logo 79">
+      <h1>79 · seventynine</h1>
+      <p>Kirim hasil editan dan timeline kamu untuk seleksi member. Hasilnya dikabari lewat WhatsApp.</p>
+    </header>
+
+    <form id="form">
+      <div class="card rise" style="--i:1">
+        <label class="l">Video hasil editan</label>
+        <label class="drop" id="d-video"><div class="ic">▶</div><span>Pilih video (maks 50 MB)</span><input type="file" name="video" accept="video/*" required></label>
+      </div>
+      <div class="card rise" style="--i:2">
+        <label class="l">Foto timeline</label>
+        <label class="drop" id="d-timeline"><div class="ic">▣</div><span>Pilih foto timeline</span><input type="file" name="timeline" accept="image/*" required></label>
+      </div>
+      <div class="card rise" style="--i:3">
+        <label class="l" for="tiktok">Username TikTok</label>
+        <input id="tiktok" name="tiktok" type="text" placeholder="@username" autocomplete="off" required>
+        <label class="l" for="wa">Nomor WhatsApp (untuk notifikasi)</label>
+        <input id="wa" name="wa" type="tel" placeholder="08xxxxxxxxxx" required>
+      </div>
+      <button class="rise" style="--i:4" id="btn">Kirim Pendaftaran</button>
+      <p id="msg"></p>
+    </form>
+
+    <div id="done" class="card">
+      <div class="ok">✓</div>
+      <h2>Pendaftaran terkirim</h2>
+      <p>Admin akan mengecek karya kamu. Hasilnya dikirim ke WhatsApp kamu.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+// Skeleton tampil sampai logo siap (minimal sebentar agar transisi terasa halus)
+const logo = new Image(); logo.src = 'https://files.catbox.moe/2lvmkn.jpg';
+Promise.all([new Promise(r => { logo.onload = logo.onerror = r }), new Promise(r => setTimeout(r, 700))])
+  .then(() => document.body.classList.add('ready'));
+
+document.querySelectorAll('input[type=file]').forEach(i => i.onchange = () => {
+  const d = i.parentElement; d.classList.toggle('has', !!i.files[0]);
+  d.querySelector('span').textContent = i.files[0]?.name || 'Pilih file';
+});
+
+$('#form').onsubmit = async e => {
+  e.preventDefault();
+  const btn = $('#btn'), msg = $('#msg'); msg.textContent = '';
+  btn.classList.add('busy'); btn.textContent = 'Mengirim…';
+  try {
+    const r = await fetch('/api/apply', { method: 'POST', body: new FormData(e.target) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    $('#form').style.display = 'none'; $('#done').style.display = 'block';
+  } catch (err) {
+    msg.textContent = err.message || 'Terjadi kesalahan, coba lagi.';
+    btn.classList.remove('busy'); btn.textContent = 'Kirim Pendaftaran';
+  }
+};
+</script>
+</body>
+</html>
